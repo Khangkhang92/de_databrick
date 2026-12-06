@@ -6,7 +6,13 @@ import IngestionLab from '../components/IngestionLab.astro';
 SELECT * FROM read_files(
   '/Volumes/finance/raw/customers/',
   format =&gt; 'json'
-);</pre><p>Chạy lại CREATE TABLE khi bảng đã tồn tại sẽ lỗi; CREATE OR REPLACE TABLE là cách tái tạo bảng nếu chủ đích muốn thay thế toàn bộ.</p><h3>02 — COPY INTO (Incremental Batch)</h3><p>Nạp file mới vào bảng đã tồn tại, mặc định bỏ qua file đã nạp. Có thể retry. FORMAT_OPTIONS điều khiển parser; COPY_OPTIONS điều khiển ingestion, ví dụ mergeSchema hoặc force.</p><pre>COPY INTO finance.bronze.customers
+);</pre><p>Chạy lại CREATE TABLE khi bảng đã tồn tại sẽ lỗi; CREATE OR REPLACE TABLE là cách tái tạo bảng nếu chủ đích muốn thay thế toàn bộ.</p><div id="read-files-tvf" class="note"><h3>Hiểu bản chất read_files(): Table-Valued Function</h3><p>Hàm trả về một quan hệ dạng bảng từ file nguồn, để SQL sử dụng trong FROM, WHERE, JOIN và GROUP BY. Không tự tạo bảng Delta hay đăng ký bảng vào Unity Catalog. Khi chưa khai báo schema, nó cố gắng suy luận một schema thống nhất từ các file; cũng có thể cung cấp schema rõ ràng.</p><pre>SELECT name, age
+FROM read_files(
+  '/Volumes/workspace/learning/raw_files/',
+  format =&gt; 'json',
+  schema =&gt; 'id INT, name STRING, age INT'
+)
+WHERE age &gt; 25;</pre><p>Đây là schema-on-read: diễn giải cấu trúc khi đọc. CTAS bổ sung bước ghi và tạo bảng; STREAM read_files trong streaming table sử dụng Auto Loader để ingest tăng dần. Schema-on-read không bảo đảm dữ liệu đúng nghiệp vụ. Ví dụ giả định volume có sẵn và quyền đọc phù hợp.</p><p><a href="https://docs.databricks.com/aws/en/sql/language-manual/functions/read_files">Tài liệu read_files</a></p></div><h3>02 — COPY INTO (Incremental Batch)</h3><p>Nạp file mới vào bảng đã tồn tại, mặc định bỏ qua file đã nạp. Có thể retry. FORMAT_OPTIONS điều khiển parser; COPY_OPTIONS điều khiển ingestion, ví dụ mergeSchema hoặc force.</p><pre>COPY INTO finance.bronze.customers
 FROM '/Volumes/finance/raw/customers/'
 FILEFORMAT = JSON
 COPY_OPTIONS ('mergeSchema' = 'true');</pre><div class="note">Idempotent ở cấp file, không phải dedup bản ghi. force=true có thể nạp lại file đã xử lý; file đã nạp bị sửa cũng mặc định bị bỏ qua.</div><h3>03 — Auto Loader (Incremental / Streaming)</h3><p>Phát hiện file mới và quản lý trạng thái trên Spark Structured Streaming. Có thể sử dụng directory listing hoặc file events tùy cấu hình. Schema location theo dõi cấu trúc; checkpoint theo dõi tiến độ. Có thể chạy liên tục hoặc AvailableNow rồi dừng.</p><pre>(spark.readStream
