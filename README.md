@@ -42,4 +42,4 @@ npm run preview
 
 Astro build xuất static HTML vào dist/ với base /de_databrick/. Khi chuyển sang Astro, phải deploy thư mục build thay vì chọn root source. Tham khảo https://docs.astro.build/en/guides/deploy/github/ và chọn GitHub Actions trong Settings → Pages nếu dùng workflow deploy. Nhánh này chưa kích hoạt Pages hoặc workflow tự động.
 
-Hai bài 01 và 02 được chuyển từ website HTML ban đầu, giữ ví dụ và quiz. Các mô phỏng không phải Spark runtime. Tiến độ lưu localStorage trên trình duyệt. Đây không phải giáo trình chính thức của Databricks.
+Hai bài 01 và 02 được chuyển từ website HTML ban đầu, giữ ví dụ và quiz. Bài 03 bổ sung metadata khi ingestion, mô phỏng và quiz. Các mô phỏng không phải Spark runtime. Tiến độ lưu localStorage trên trình duyệt. Đây không phải giáo trình chính thức của Databricks.

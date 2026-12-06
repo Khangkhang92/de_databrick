@@ -1,0 +1,77 @@
+---
+import Quiz from '../components/Quiz.astro';
+import MetadataLab from '../components/MetadataLab.astro';
+---
+<h1>Appending Metadata Columns on Ingest</h1>
+<p class="lead">Bài 03 · Lưu ngữ cảnh file nguồn cùng từng bản ghi trong Bronze.</p>
+<section>
+  <h2>Mục tiêu bài học</h2>
+  <ul>
+    <li>Giải thích vai trò của metadata trong ingestion.</li>
+    <li>Dùng cột ẩn <code>_metadata</code> để bổ sung thông tin file khi tạo bảng.</li>
+    <li>Nhận diện <code>_metadata.file_name</code> và <code>_metadata.file_modification_time</code>.</li>
+  </ul>
+</section>
+<section>
+  <h2>A. Adding a Metadata Column</h2>
+  <p>Metadata là dữ liệu mô tả dữ liệu. Khi nhiều file được hợp nhất vào một Delta Table, các cột nghiệp vụ tự chúng không cho biết bản ghi đến từ file nào. Lưu tên file và thời điểm sửa đổi giúp truy vết nguồn gốc, audit và debug.</p>
+  <div class="flow">
+    <span>Raw files<br />CSV · TXT · JSON</span><i>→</i><span>Đọc file<br />read_files()</span><i>→</i><span>Chọn _metadata<br />Tên + thời điểm sửa đổi</span><i>→</i><span>Bronze Delta Table<br />Dữ liệu + metadata</span>
+  </div>
+  <div class="note">Metadata cấp file được gắn vào từng dòng đọc từ file đó. Nhiều bản ghi cùng file có thể mang cùng metadata; tên file không phải khóa chính của bản ghi.</div>
+</section>
+<MetadataLab />
+<section>
+  <h2>B. Common File Metadata Fields</h2>
+  <p><code>_metadata</code> là cột ẩn kiểu STRUCT khi đọc file. Cần chọn tường minh trong truy vấn đọc dữ liệu để sử dụng. Hai trường trọng tâm của bài giảng:</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Trường</th><th>Ý nghĩa</th><th>Ví dụ</th></tr></thead>
+    <tbody><tr><td><code>_metadata.file_name</code></td><td>Tên file chứa bản ghi</td><td>A.csv</td></tr>
+    <tr><td><code>_metadata.file_modification_time</code></td><td>Thời điểm sửa đổi cuối cùng của file nguồn</td><td>2024-10-07T18:04:42.885+00:00</td></tr></tbody>
+  </table></div>
+  <h3>1. Đọc thử metadata bằng SELECT</h3>
+  <p>Ví dụ thực hành mở rộng, giả định volume <code>workspace.default.raw</code> đã tồn tại và chứa CSV có header.</p>
+  <pre>SELECT *,
+       _metadata.file_name AS source_file,
+       _metadata.file_modification_time AS source_modified_at
+FROM read_files(
+  '/Volumes/workspace/default/raw/',
+  format =&gt; 'csv',
+  header =&gt; true
+);</pre>
+  <h3>2. Lưu metadata cùng dữ liệu bằng CTAS</h3>
+  <pre>CREATE TABLE workspace.default.bronze_users AS
+SELECT *,
+       _metadata.file_name AS source_file,
+       _metadata.file_modification_time AS source_modified_at
+FROM read_files(
+  '/Volumes/workspace/default/raw/',
+  format =&gt; 'csv',
+  header =&gt; true
+);</pre>
+  <p>CTAS lưu hai giá trị đã chọn thành cột thông thường trong bảng Delta. Chỉ SELECT không tạo bảng. Nên chọn các trường metadata cần dùng thay vì phụ thuộc toàn bộ STRUCT có thể được mở rộng.</p>
+  <h3>3. Đừng nhầm các mốc thời gian</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Mốc thời gian</th><th>Ý nghĩa</th></tr></thead>
+    <tbody><tr><td>Event time (ví dụ unix_ts)</td><td>Thời điểm sự kiện nghiệp vụ xảy ra; đơn vị epoch cần xác định theo nguồn.</td></tr>
+    <tr><td>File modification time</td><td>Thời điểm file nguồn được sửa lần cuối theo metadata lưu trữ.</td></tr>
+    <tr><td>Ingestion time</td><td>Thời điểm pipeline nạp dữ liệu; cần ghi nhận riêng nếu cần.</td></tr></tbody>
+  </table></div>
+  <p class="note">Phần mở rộng: file modification time không đồng nghĩa với event time, thời điểm tạo file hoặc thời điểm ingestion. Metadata nguồn hỗ trợ truy vết cấp file, không thay thế lineage đầy đủ của Unity Catalog.</p>
+</section>
+<section>
+  <h2>C. Conclusion</h2>
+  <p>Bronze nên giữ ngữ cảnh cần thiết để có thể đối soát và tìm lại nguồn dữ liệu. Dùng <code>_metadata.file_name</code> và <code>_metadata.file_modification_time</code> ngay trong truy vấn ingestion, sau đó lưu chúng thành cột của bảng đích nếu cần sử dụng lâu dài.</p>
+</section>
+<section>
+  <h2>Quiz</h2>
+  <Quiz question="Metadata file_name mô tả điều gì?" options={["Tên bảng Delta","Tên file nguồn của bản ghi","Tên catalog"]} correct={1} explanation="file_name mô tả file đầu vào chứa bản ghi." />
+  <Quiz question="SELECT * FROM read_files(...) có tự trả về cột ẩn _metadata không?" options={["Có, luôn luôn","Không, cần chọn metadata tường minh","Chỉ khi file là CSV"]} correct={1} explanation="_metadata là cột ẩn, cần chọn trong truy vấn đọc." />
+  <Quiz question="file_modification_time có phải thời điểm ingestion không?" options={["Có","Không, đây là thời điểm sửa file cuối cùng","Chỉ khi dùng CTAS"]} correct={1} explanation="Thời điểm ingestion và thời điểm sửa file là hai mốc khác nhau." />
+  <Quiz question="Để lưu metadata vào bảng khi tạo bảng từ file, chọn phương án nào?" options={["Chỉ chạy SELECT","CTAS với SELECT các trường _metadata cần thiết","USE CATALOG"]} correct={1} explanation="CTAS tạo bảng và lưu các cột đã được chọn." />
+</section>
+<section>
+  <h2>Tham khảo</h2>
+  <p>Diễn giải từ lecture Appending Metadata Columns on Ingest do người học cung cấp. Code và mô phỏng là ví dụ mở rộng, không phải kết quả chạy Databricks thật.</p>
+  <a href="https://docs.databricks.com/aws/en/ingestion/file-metadata-column">Databricks — File Metadata Column</a>
+</section>

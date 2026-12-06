@@ -1,0 +1,21 @@
+<section id="metadata-lab">
+  <h2>Interactive Lab — Metadata theo từng bản ghi</h2>
+  <p>Hai file nguồn chứa 4 dòng dữ liệu. Bật/tắt metadata để xem bảng đích thay đổi như thế nào.</p>
+  <div class="cards">
+    <div class="panel"><h3>A.csv</h3><p>Modified: 08:00</p><div class="scroll"><table><thead><tr><th>users</th><th>unix_ts</th></tr></thead><tbody><tr><td>Peter</td><td>1592187804331222</td></tr><tr><td>Zebi</td><td>1592200952155132</td></tr></tbody></table></div></div>
+    <div class="panel"><h3>B.csv</h3><p>Modified: 09:00</p><div class="scroll"><table><thead><tr><th>users</th><th>unix_ts</th></tr></thead><tbody><tr><td>John</td><td>1592201000000000</td></tr><tr><td>David</td><td>1592201100000000</td></tr></tbody></table></div></div>
+  </div>
+  <div class="toolbar" style="margin-top:18px">
+    <label><input type="checkbox" data-meta="file" checked /> source_file</label>
+    <label><input type="checkbox" data-meta="time" checked /> source_modified_at</label>
+    <label>File nguồn <select data-meta-filter><option value="all">Tất cả</option><option>A.csv</option><option>B.csv</option></select></label>
+  </div>
+  <div class="flow"><span>read_files()</span><i>→</i><span>SELECT columns</span><i>→</i><span>Bronze</span></div>
+  <div class="scroll"><table><thead data-meta-head></thead><tbody data-meta-body></tbody></table></div>
+  <pre data-meta-sql></pre>
+  <p data-meta-status aria-live="polite"></p>
+  <p class="note">Mô phỏng dữ liệu minh họa, thời gian file được rút gọn. Bộ lọc file chỉ mô phỏng chọn dữ liệu đầu vào, không thay đổi câu lệnh mẫu. Không kết nối Databricks thực tế.</p>
+</section>
+<script>
+  import '../scripts/metadata-lab.js';
+</script>
