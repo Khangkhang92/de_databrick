@@ -1,0 +1,12 @@
+---
+import LearningLayout from '../../layouts/LearningLayout.astro';
+import { lessons } from '../../data/lessons';
+export function getStaticPaths() {
+  return lessons.map(lesson => ({ params: { slug: lesson.slug }, props: { lesson } }));
+}
+const { lesson } = Astro.props;
+const Content = lesson.component;
+---
+<LearningLayout title={lesson.title} lessonId={lesson.id}>
+  <Content />
+</LearningLayout>

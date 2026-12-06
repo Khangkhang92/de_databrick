@@ -1,29 +1,45 @@
-# Databricks Learning Lab
+# Databricks Learning Lab — Astro edition (v0.2)
 
-Website tự học Databricks Data Engineering bằng tiếng Việt, giữ thuật ngữ tiếng Anh.
+Website học Databricks Data Engineering bằng tiếng Việt. Astro 5, TypeScript cho danh mục và component, CSS, JavaScript cho quiz và mô phỏng. Không cần backend.
 
 ## Chạy local
 
+Node.js 22.12+.
+
 ```bash
-git clone https://github.com/Khangkhang92/de_databrick.git
-cd de_databrick
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
 
-Mở http://localhost:8000/. Không cần npm, backend hay tài khoản Databricks để xem bài và mô phỏng.
+Mở URL do Astro in ra (mặc định http://localhost:4321/de_databrick/).
 
-## Bài học
+```bash
+npm run verify
+npm run preview
+```
 
-- 01 — Data Engineering in Databricks
-- 02 — Data Ingestion from Cloud Storage
+`verify` build và kiểm tra các trang đầu ra; không thay thế kiểm thử tương tác trên trình duyệt. Commit package-lock.json sau lần cài thành công để khóa dependency.
 
-## Quy ước cập nhật
+## Cấu trúc
 
-- Mỗi bài mới có một HTML riêng trong `lessons/`; cập nhật mục lục trong `index.html` và `LEARNING_PROGRESS.md`.
-- Dùng lại CSS và JS chung. Mô phỏng minh họa nguyên lý, không phải môi trường Spark thật.
-- Ưu tiên hiểu bản chất, kiến trúc, lựa chọn giải pháp, ví dụ nghiệp vụ và quiz có giải thích.
-- Bài viết là diễn giải độc lập từ nội dung người học cung cấp; không sao chép nguyên văn tài liệu Academy. Ví dụ mở rộng được đánh dấu.
-- Website tĩnh, có thể bật GitHub Pages từ Settings → Pages → Deploy from a branch → main / (root).
-- Tiến độ cá nhân lưu trên trình duyệt (localStorage), không đồng bộ tài khoản.
+- `src/layouts/`: layout, sidebar, điều hướng, tiến độ.
+- `src/data/lessons.ts`: danh mục tập trung.
+- `src/pages/`: trang chủ và route bài học.
+- `src/lessons/`: nội dung bài học.
+- `src/components/`: quiz, mô phỏng và component tái sử dụng.
+- `src/scripts/`: logic tương tác phía trình duyệt.
+- `src/styles/`: giao diện chung.
 
-Đây là tài liệu học tập cá nhân, không phải giáo trình chính thức của Databricks.
+## Cập nhật kiến thức
+
+1. Thêm component .astro vào src/lessons/ (HTML + component).
+2. Thêm import và metadata vào src/data/lessons.ts; mục lục, route và tiến độ tự cập nhật.
+3. Dùng lại Quiz.astro, bổ sung mô phỏng độc lập nếu cần.
+4. Giữ bài cũ, thuật ngữ gốc và phân biệt nội dung Academy với ví dụ mở rộng.
+5. Cập nhật LEARNING_PROGRESS.md, chạy npm run verify và commit.
+
+## GitHub Pages
+
+Astro build xuất static HTML vào dist/ với base /de_databrick/. Khi chuyển sang Astro, phải deploy thư mục build thay vì chọn root source. Tham khảo https://docs.astro.build/en/guides/deploy/github/ và chọn GitHub Actions trong Settings → Pages nếu dùng workflow deploy. Nhánh này chưa kích hoạt Pages hoặc workflow tự động.
+
+Hai bài 01 và 02 được chuyển từ website HTML ban đầu, giữ ví dụ và quiz. Các mô phỏng không phải Spark runtime. Tiến độ lưu localStorage trên trình duyệt. Đây không phải giáo trình chính thức của Databricks.

@@ -1,0 +1,4 @@
+<section id="sim"><h2>Interactive Lab — File ingestion</h2><p>Thêm file mới và quan sát số lượt đọc. Mỗi phương thức có lịch sử riêng.</p><div class="toolbar"><select aria-label="Phương thức"><option value="ctas">CTAS — Full batch</option><option value="copy">COPY INTO</option><option value="auto">Auto Loader</option></select><button id="add">+ File mới</button><button class="primary" id="run">Chạy ingestion</button><button id="reset">Reset</button></div><p id="status"></p><div class="files"></div><div class="metrics"><div>File nguồn<strong id="count">3</strong></div><div>Lượt đọc lần này<strong id="last">0</strong></div><div>Tổng lượt đọc<strong id="total">0</strong></div></div><p class="note">Mô phỏng file bất biến, trạng thái lưu trong phiên; màu xanh = chưa nạp (hoặc CTAS sẽ đọc lại). Auto Loader giả định trigger tức thời. Không mô phỏng compute, chi phí LIST, schema hay lỗi thực tế.</p></section>
+<script>
+ import '../scripts/ingestion.js';
+</script>

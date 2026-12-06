@@ -1,0 +1,13 @@
+---
+import LearningLayout from '../layouts/LearningLayout.astro';
+import { lessons } from '../data/lessons';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<LearningLayout title="Trang chủ">
+  <h1>Data Engineering<br />with Databricks</h1>
+  <p class="lead">Hiểu bản chất. Quan sát luồng dữ liệu. Ôn tập bằng tương tác.</p>
+  <div class="cards">
+    {lessons.map(l => <a class="panel lesson-card" href={base+'/lessons/'+l.slug+'/'}><span class="tag">LESSON {l.id}</span><h2>{l.title}</h2><p>{l.summary}</p><b>Học bài →</b></a>)}
+  </div>
+  <section><h2>Bản đồ kiến thức</h2><div class="flow"><span>Data sources</span><i>→</i><span>Lakeflow Connect</span><i>→</i><span>Delta Lake</span><i>→</i><span>SDP / Analytics</span></div><p>Học theo trách nhiệm chức năng, không chỉ học cú pháp. Mỗi bài mới sẽ được thêm vào lộ trình này.</p></section>
+</LearningLayout>

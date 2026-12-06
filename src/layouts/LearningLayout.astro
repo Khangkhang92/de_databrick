@@ -1,0 +1,45 @@
+---
+import '../styles/global.css';
+import { lessons } from '../data/lessons';
+interface Props { title: string; lessonId?: string; }
+const { title, lessonId } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const current = lessons.findIndex(l => l.id === lessonId);
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Databricks Learning Lab — học Data Engineering bằng tiếng Việt." />
+    <title>{title} | Databricks Learning Lab</title>
+  </head>
+  <body>
+    <a class="skip" href="#content">Đến nội dung</a>
+    <aside>
+      <a class="brand" href={base + '/'}>◆ Databricks Lab</a>
+      <small>DATA ENGINEER / LEARNING PATH</small>
+      <nav aria-label="Bài học">
+        {lessons.map(l => <a href={base + '/lessons/' + l.slug + '/'} data-lesson={l.id} class:list={{active:l.id===lessonId}} aria-current={l.id===lessonId?'page':undefined}><span>{l.id} · {l.short}</span><span data-done aria-hidden="true"></span></a>)}
+      </nav>
+      <small id="progress" aria-live="polite"></small>
+      <div class="progress-track"><div id="progress-fill"></div></div>
+      {lessonId && <div id="toc" class="toc"><small>TRONG BÀI NÀY</small><div id="toc-links"></div></div>}
+    </aside>
+    <main id="content">
+      <header><span class="tag">LEARNING LAB / {lessonId ? 'LESSON ' + lessonId : 'KNOWLEDGE BASE'}</span><button id="theme" type="button" aria-label="Chuyển chế độ sáng tối">Đổi giao diện</button></header>
+      <slot />
+      {lessonId && <footer>
+        <button class="primary" type="button" data-complete={lessonId}>Đánh dấu đã học</button>
+        <div class="lesson-nav">
+          {current > 0 && <a href={base+'/lessons/'+lessons[current-1].slug+'/'}>← Bài trước</a>}
+          <a href={base+'/'}>Mục lục</a>
+          {current < lessons.length-1 && <a href={base+'/lessons/'+lessons[current+1].slug+'/'}>Bài sau →</a>}
+        </div>
+      </footer>}
+    </main>
+    <script>
+      import '../scripts/app.js';
+    </script>
+  </body>
+</html>

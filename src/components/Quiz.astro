@@ -1,0 +1,9 @@
+---
+interface Props { question: string; options: string[]; correct: number; explanation: string; }
+const { question, options, correct, explanation } = Astro.props;
+---
+<fieldset class="quiz" data-correct={correct} data-why={explanation}>
+  <legend>{question}</legend>
+  {options.map((option, i) => <label><input type="radio" value={i} name={question} /> {option}</label>)}
+  <output aria-live="polite"></output>
+</fieldset>
